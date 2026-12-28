@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Padhaku Junction — पढ़ाकू जंक्शन</title>
+
+  <!-- Google Fonts: Anton (display uppercase), Noto Sans Devanagari (Hindi), Inter (UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (with safe fallback CSS below so the page never renders blank offline) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              junctionYellow: '#FCD337',
+              junctionDark: '#111827',
+              junctionNavy: '#141D28',
+              junctionCard: '#1B2635',
+              junctionFooter: '#0E151E',
+              junctionBorder: '#2C3847',
+              junctionBlue: '#0B57A4',
+            },
+            fontFamily: {
+              display: ['Anton', 'Impact', 'sans-serif'],
+              hindi: ['"Noto Sans Devanagari"', 'sans-serif'],
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* Base resilient styling so layout remains intact even if CDN styles delay */
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: #141D28;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-display { font-family: 'Anton', Impact, 'Arial Narrow', sans-serif; }
+    .font-hindi { font-family: '"Noto Sans Devanagari"', sans-serif; }
+
+    .hero-title {
+      font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+      letter-spacing: 0.01em;
+      line-height: 0.94;
+    }
+
+    /* Blend student-and-engine.webp smoothly onto #FCD337 */
+    .hero-artwork-blend {
+      mix-blend-mode: multiply;
+      filter: saturate(1.08) contrast(1.04) brightness(0.99);
+      -webkit-mask-image: radial-gradient(ellipse 88% 92% at 58% 52%, #000 66%, rgba(0, 0, 0, 0.72) 84%, transparent 100%);
+      mask-image: radial-gradient(ellipse 88% 92% at 58% 52%, #000 66%, rgba(0, 0, 0, 0.72) 84%, transparent 100%);
+    }
+
+    .platform-card .arrow-icon { transition: transform 0.25s ease; }
+    .platform-card:hover .arrow-icon { transform: translateX(6px); }
+    .platform-card .platform-img { transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .platform-card:hover .platform-img { transform: scale(1.03); }
+
+    @keyframes signalPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .signal-lamp { animation: signalPulse 2.4s ease-in-out infinite; }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid #FCD337;
+      outline-offset: 2px;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter { animation: slideUpFade 0.25s ease-out forwards; }
+
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .popup-animate-in { animation: modalPopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes railProgress {
+      0% { transform: translateX(-110%); }
+      50% { transform: translateX(130%); }
+      100% { transform: translateX(280%); }
+    }
+    .rail-progress-bar { animation: railProgress 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+    @keyframes trackDash {
+      from { background-position: 0 0; }
+      to { background-position: 48px 0; }
+    }
+    .railway-track-line {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(252, 211, 55, 0.85) 0 24px,
+        transparent 24px 48px
+      );
+      animation: trackDash 0.85s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden bg-[#141D28]">
+
+  <!-- Global Runtime Error Fallback Banner (hidden unless an uncaught error happens) -->
+  <div id="globalErrorBanner" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-2xl bg-rose-950 border-2 border-[#FCD337] text-amber-100 rounded-lg px-4 py-3 shadow-2xl flex items-center justify-between gap-3 text-xs">
+    <div class="min-w-0">
+      <strong class="text-[#FCD337] uppercase tracking-wider">Station Alert:</strong>
+      <span id="globalErrorText" class="ml-1">A minor script issue occurred, but safe mode is active.</span>
+    </div>
+    <button type="button" onclick="dismissErrorBanner()" class="text-[#FCD337] hover:text-white font-bold px-2 py-1 cursor-pointer shrink-0">×</button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: MAIN STATION LANDING PAGE                         -->
+  <!-- ========================================================= -->
+  <div id="view-station" class="min-h-screen flex flex-col">
+
+    <!-- 1. TOP NAVBAR (#FCD337) -->
+    <header class="bg-[#FCD337] sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-4">
+        <a href="#top" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+          <div class="w-8 h-8 rounded-md bg-[#111827] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.5 5.5L12 12.5L18.5 5.5" />
+              <path d="M12 12.5V19" />
+            </svg>
+          </div>
+          <span class="font-display text-xl tracking-wide text-[#111827]">Padhaku Junction</span>
+        </a>
+
+        <nav class="flex items-center gap-4 sm:gap-7">
+          <button
+            type="button"
+            onclick="openPlatformPage('nexttopper')"
+            class="text-xs sm:text-sm font-semibold text-[#111827] hover:opacity-70 transition-opacity cursor-pointer"
+          >
+            Next Topper
+          </button>
+          <a
+            href="#mukhya-trains"
+            class="text-xs sm:text-sm font-semibold text-[#111827] hover:opacity-70 transition-opacity whitespace-nowrap"
+          >
+            Mukhya Trains
+          </a>
+          <a
+            href="#station-master"
+            class="text-xs sm:text-sm font-semibold text-[#111827] hover:opacity-70 transition-opacity whitespace-nowrap"
+          >
+            Station Master
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 2. HERO SECTION (#FCD337) -->
+    <section id="top" class="bg-[#FCD337] text-[#111827] overflow-hidden">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10 pt-8 pb-0 lg:pt-12 lg:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+
+        <!-- Left Column -->
+        <div class="lg:col-span-6 space-y-4 pb-10 lg:pb-14 z-10">
+          <p class="font-hindi font-extrabold text-2xl sm:text-3xl text-[#111827] tracking-tight">
+            पढ़ाकू जंक्शन
+          </p>
+
+          <h1 class="hero-title uppercase text-[4.4rem] sm:text-[6rem] lg:text-[6.8rem] text-[#111827]">
+            PADHAKU<br />JUNCTION
+          </h1>
+
+          <p class="text-[15px] sm:text-base font-medium text-[#111827]/90 max-w-md leading-relaxed pt-1">
+            Next Topper ke batches, ek hi station par. Apna class chuno aur padhai shuru karo.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-3">
+            <button
+              type="button"
+              onclick="openPlatformPage('nexttopper')"
+              class="bg-[#141D28] text-white font-semibold text-sm px-5 py-3 rounded-[4px] hover:bg-[#0B57A4] transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <span>Next Topper</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <a
+              href="#mukhya-trains"
+              class="bg-[#141D28]/10 hover:bg-[#141D28] text-[#111827] hover:text-white border border-[#141D28]/30 font-semibold text-sm px-5 py-3 rounded-[4px] transition-colors flex items-center gap-2"
+            >
+              <span>Junction Mukhya Trains</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Hero Artwork Slot with safe SVG fallback -->
+        <div class="lg:col-span-6 flex items-end justify-center lg:justify-end self-end relative">
+          <img
+            src="student-and-engine.webp"
+            alt="Student reading books next to an Indian Railways locomotive"
+            class="hero-artwork-blend w-full max-w-[460px] sm:max-w-[540px] lg:max-w-[600px] h-auto object-contain object-bottom block select-none"
+            onerror="handleImageFallback(this, 'hero')"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FULL-WIDTH PLATFORM 1 CARD: NEXT TOPPER -->
+    <section id="platforms" class="w-full">
+      <button
+        type="button"
+        onclick="openPlatformPage('nexttopper')"
+        class="platform-card group text-left flex flex-col w-full overflow-hidden focus:outline-none cursor-pointer"
+      >
+        <div class="w-full aspect-[16/9] sm:aspect-[21/9] max-h-[480px] bg-[#072B52] relative overflow-hidden">
+          <img
+            src="platform-next-topper.webp"
+            alt="Next Topper Platform Artwork"
+            class="platform-img w-full h-full object-cover object-center block"
+            onerror="handleImageFallback(this, 'platform')"
+          />
+          <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#072B52]/75 via-[#0B57A4]/15 to-transparent"></div>
+        </div>
+
+        <div class="bg-[#0B57A4] group-hover:bg-[#094a8d] transition-colors px-6 sm:px-10 py-5 flex items-center justify-between gap-4">
+          <div class="max-w-7xl w-full mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-11 h-11 rounded-full bg-[#FCD337] text-[#111827] font-display text-2xl flex items-center justify-center shrink-0">
+                1
+              </div>
+              <div>
+                <h2 class="font-display text-2xl sm:text-3xl text-white tracking-wide leading-none">
+                  Next Topper
+                </h2>
+                <p class="text-xs sm:text-sm text-white/90 mt-1">
+                  Class 9, 10, 11 &amp; 12 ke saare free batches — ek hi platform par
+                </p>
+              </div>
+            </div>
+            <span class="arrow-icon text-white text-2xl font-light" aria-hidden="true">→</span>
+          </div>
+        </div>
+      </button>
+    </section>
+
+    <!-- 4. JUNCTION MUKHYA TRAINS / FREE LEARNING HUB SECTION (#141D28) -->
+    <main id="mukhya-trains" class="flex-1 bg-[#141D28] py-14 sm:py-16">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10">
+
+        <h2 class="font-display uppercase text-4xl sm:text-5xl text-[#FCD337] tracking-wide mb-6">
+          Junction Mukhya Trains
+        </h2>
+
+        <!-- Filter Pills + Search -->
+        <div class="border-t border-[#2C3847] pt-5 pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div id="filterPills" class="flex flex-wrap items-center gap-2"></div>
+
+          <div class="w-full md:w-72 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="resourceSearch"
+              type="text"
+              oninput="renderBatches()"
+              placeholder="Search batches..."
+              class="w-full bg-[#1B2635] border border-[#2C3847] focus:border-[#FCD337] focus:outline-none rounded-md pl-9 pr-3 py-2 text-xs text-white placeholder-slate-400 transition-colors"
+            />
+          </div>
+        </div>
+
+        <!-- Batches Board Area -->
+        <div id="batchesBoard" class="border-t border-[#2C3847] py-10 min-h-[140px]"></div>
+
+        <div class="border-t border-[#2C3847]"></div>
+      </div>
+    </main>
+
+    <!-- 5. ABOUT STATION MASTER SECTION (#141D28) -->
+    <section id="station-master" class="bg-[#141D28] pb-16 sm:pb-20">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="h-8 w-1.5 bg-[#FCD337] rounded-full"></span>
+          <h2 class="font-display text-3xl sm:text-4xl text-[#FCD337] tracking-wide">
+            About Station Master
+          </h2>
+        </div>
+
+        <div class="bg-[#1B2635] border border-[#2C3847] border-l-4 border-l-[#FCD337] rounded-xl p-6 sm:p-8 shadow-lg">
+          <div class="flex flex-col md:flex-row items-start md:items-center gap-6 sm:gap-8">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#141D28] border-4 border-[#FCD337] flex flex-col items-center justify-center shrink-0 shadow-md">
+              <span class="font-display text-3xl sm:text-4xl text-[#FCD337] leading-none">DG</span>
+            </div>
+
+            <div class="flex-1 space-y-4">
+              <div>
+                <h3 class="font-display text-2xl sm:text-3xl text-white tracking-wide">
+                  Daksh Giri
+                </h3>
+                <p class="text-sm font-semibold text-[#FCD337] mt-0.5">
+                  Founder &amp; Developer — Padhaku Junction
+                </p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div class="bg-[#141D28] border border-[#2C3847] rounded-lg px-4 py-3">
+                  <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Class</span>
+                  <span class="text-white font-semibold">Class 10 Student</span>
+                </div>
+                <div class="bg-[#141D28] border border-[#2C3847] rounded-lg px-4 py-3">
+                  <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Location</span>
+                  <span class="text-white font-semibold">Aligarh, Uttar Pradesh, India</span>
+                </div>
+                <div class="bg-[#141D28] border border-[#2C3847] rounded-lg px-4 py-3">
+                  <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">School</span>
+                  <span class="text-white font-semibold">Yash Global School</span>
+                </div>
+              </div>
+
+              <p class="text-sm text-slate-300 leading-relaxed max-w-3xl">
+                <span class="font-semibold text-white">Mission:</span> Building a clean, distraction-free station where students can find and access free Next Topper learning resources in one place.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FOOTER (#0E151E + Copyright Strip) -->
+    <footer class="bg-[#0E151E] border-t-2 border-[#FCD337] pt-7">
+      <div class="max-w-7xl mx-auto px-5 sm:px-10 pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1.5 max-w-xl">
+          <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#FCD337]">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 signal-lamp" aria-hidden="true"></span>
+            <span>Signal Clear • Free Learning Directory</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Padhaku Junction ek alag, independent website hai. Next Topper ka naam unke apne maalkon ka hai, aur yeh unki official website nahi hai.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="openOwnerModal()"
+          class="text-xs font-semibold text-white bg-[#1B2635] hover:bg-[#FCD337] hover:text-[#111827] border border-[#2C3847] px-4 py-2 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+        >
+          Owner login
+        </button>
+      </div>
+
+      <div class="bg-[#2A0D12] border-t border-[#FCD337]/40 py-3.5">
+        <div class="max-w-7xl mx-auto px-5 sm:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 text-xs">
+          <p class="font-semibold text-[#FDE68A] tracking-wide">
+            &copy; 2026 Padhaku Junction &bull; <span class="text-[#FCD337]">Warning: Copy kiya toh Station Master Copyright Maar Dega!</span> All rights reserved by Daksh Giri.
+          </p>
+          <span class="text-[11px] text-rose-200/80 font-medium">
+            Station Master Notice &bull; Aligarh, Uttar Pradesh
+          </span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: SEAMLESS FULL-PAGE IN-SITE PLATFORM VIEWER        -->
+  <!-- ========================================================= -->
+  <div id="view-platform" class="hidden fixed inset-0 z-50 flex-col bg-[#141D28]">
+    <header class="h-14 bg-[#141D28] border-b-2 border-[#FCD337] px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onclick="backToStation()"
+          class="text-xs sm:text-sm font-semibold text-[#FCD337] hover:bg-white/10 px-3 py-1.5 rounded transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+        >
+          <span aria-hidden="true">←</span>
+          <span>Back to Station</span>
+        </button>
+        <div class="h-4 w-px bg-[#2C3847] hidden sm:block"></div>
+        <span id="stationBreadcrumb" class="text-xs sm:text-sm font-semibold text-white truncate">
+          Platform 1: Next Topper
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="reloadPlatformIframe()"
+          title="Reload platform"
+          class="text-xs font-semibold text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded transition-colors cursor-pointer"
+        >
+          ↻ <span class="hidden sm:inline">Reload</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="relative w-full bg-[#141D28]" style="height: calc(100vh - 56px);">
+      <!-- Railway Arrival Loading Overlay -->
+      <div id="viewer-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#141D28] z-10 px-5 transition-opacity duration-300">
+        <div class="w-full max-w-md bg-[#1B2635] border-2 border-[#FCD337]/80 rounded-xl shadow-2xl overflow-hidden">
+          <div class="bg-[#FCD337] px-5 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 signal-lamp" aria-hidden="true"></span>
+              <span id="viewerPlatformTag" class="font-display text-sm sm:text-base tracking-wider text-[#111827] uppercase">
+                Platform 1 • Next Topper
+              </span>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#111827]/80">
+              Arrival Board
+            </span>
+          </div>
+
+          <div class="p-6 text-center space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#141D28] border border-[#2C3847] text-[#FCD337] text-xs font-semibold">
+              <span class="w-4 h-4 border-2 border-[#FCD337]/30 border-t-[#FCD337] rounded-full animate-spin" aria-hidden="true"></span>
+              <span id="platformLoaderText">Train Junction Par Aa Rahi Hai...</span>
+            </div>
+
+            <h3 class="font-display text-3xl sm:text-4xl text-[#FCD337] tracking-wide leading-tight">
+              Train Junction Par Aa Rahi Hai...
+            </h3>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Kripya pratiksha karein, platform par train lag rahi hai.
+              <span class="block text-[11px] text-slate-400 mt-1">
+                Please hold on while your learning train pulls into the station.
+              </span>
+            </p>
+
+            <div class="space-y-2 pt-1">
+              <div class="w-full h-2.5 bg-[#141D28] border border-[#2C3847] rounded-full overflow-hidden relative">
+                <div class="rail-progress-bar h-full w-2/5 bg-gradient-to-r from-[#FCD337]/60 via-[#FCD337] to-[#FCD337]/60 rounded-full"></div>
+              </div>
+              <div class="w-full h-1 railway-track-line opacity-70 rounded-full" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <iframe
+        id="platformIframe"
+        src="about:blank"
+        title="Padhaku Junction Platform Viewer"
+        class="w-full h-full border-0 bg-white block"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+        referrerpolicy="no-referrer-when-downgrade"
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OWNER LOGIN & BATCH MANAGER MODAL                         -->
+  <!-- ========================================================= -->
+  <div id="ownerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="bg-[#1B2635] border border-[#2C3847] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="bg-[#0E151E] px-6 py-4 border-b border-[#2C3847] flex items-center justify-between">
+        <div>
+          <h3 id="ownerModalTitle" class="font-display text-xl text-[#FCD337] tracking-wide">Owner Login</h3>
+          <p id="ownerModalSubtitle" class="text-xs text-slate-400">Default password hint: <span class="text-[#FCD337] font-mono">admin123</span></p>
+        </div>
+        <button type="button" onclick="closeOwnerModal()" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">×</button>
+      </div>
+
+      <form id="ownerLoginForm" onsubmit="handleOwnerLogin(event)" class="p-6 space-y-4">
+        <div>
+          <label for="ownerPassword" class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+          <input id="ownerPassword" type="password" required placeholder="Enter owner password" class="w-full bg-[#141D28] border border-[#2C3847] focus:border-[#FCD337] focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white" />
+          <p id="loginError" class="text-xs text-rose-400 mt-1.5 hidden">Incorrect password. Hint: admin123</p>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeOwnerModal()" class="text-xs font-semibold text-slate-300 hover:text-white px-4 py-2 rounded cursor-pointer">Cancel</button>
+          <button type="submit" class="text-xs font-bold bg-[#FCD337] hover:bg-[#eab308] text-[#111827] px-5 py-2.5 rounded-lg transition-colors cursor-pointer">Unlock Panel</button>
+        </div>
+      </form>
+
+      <form id="addBatchForm" onsubmit="handleAddBatch(event)" class="p-6 space-y-4 hidden">
+        <div>
+          <label for="batchTitle" class="block text-xs font-semibold text-slate-300 mb-1">Batch Title *</label>
+          <input id="batchTitle" type="text" required placeholder="e.g., Class 10 Free Revision Batch" class="w-full bg-[#141D28] border border-[#2C3847] focus:border-[#FCD337] focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="batchPlatform" class="block text-xs font-semibold text-slate-300 mb-1">Platform *</label>
+            <select id="batchPlatform" class="w-full bg-[#141D28] border border-[#2C3847] focus:border-[#FCD337] focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white">
+              <option value="Next Topper">Next Topper</option>
+            </select>
+          </div>
+          <div>
+            <label for="batchCategory" class="block text-xs font-semibold text-slate-300 mb-1">Category *</label>
+            <select id="batchCategory" class="w-full bg-[#141D28] border border-[#2C3847] focus:border-[#FCD337] focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white">
+              <option value="Class 9">Class 9</option>
+              <option value="Class 10">Class 10</option>
+              <option value="Class 11">Class 11</option>
+              <option value="Class 12">Class 12</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="batchUrl" class="block text-xs font-semibold text-slate-300 mb-1">Resource URL *</label>
+          <input id="batchUrl" type="url" required placeholder="https://..." class="w-full bg-[#141D28] border border-[#2C3847] focus:border-[#FCD337] focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white" />
+        </div>
+
+        <div>
+          <label for="batchDesc" class="block text-xs font-semibold text-slate-300 mb-1">Short Description</label>
+          <input id="batchDesc" type="text" placeholder="Optional details" class="w-full bg-[#141D28] border border-[#2C3847] focus:border-[#FCD337] focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeOwnerModal()" class="text-xs font-semibold text-slate-300 hover:text-white px-4 py-2 rounded cursor-pointer">Close</button>
+          <button type="submit" class="text-xs font-bold bg-[#FCD337] hover:bg-[#eab308] text-[#111827] px-5 py-2.5 rounded-lg transition-colors cursor-pointer">Add Batch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden bg-[#FCD337] text-[#111827] font-semibold text-sm px-5 py-2.5 rounded-full shadow-lg"></div>
+
+  <!-- ========================================================= -->
+  <!-- CLASSIC RAILWAY ANNOUNCEMENT TELEGRAM POPUP               -->
+  <!-- ========================================================= -->
+  <div
+    id="telegram-popup"
+    class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="telegramPopupTitle"
+    onclick="handleTelegramBackdropClick(event)"
+  >
+    <div id="telegramPopupCard" class="bg-[#141D28] border-2 border-[#FCD337]/80 rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="bg-[#FCD337] px-5 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-[#111827] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 11l18-5v12L3 14v-3z" />
+            <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+          </svg>
+          <span class="font-display text-base sm:text-lg tracking-wider text-[#111827] uppercase leading-none">
+            JUNCTION ANNOUNCEMENT
+          </span>
+        </div>
+        <button
+          type="button"
+          onclick="closeTelegramPopup()"
+          aria-label="Close announcement"
+          class="w-7 h-7 rounded-md flex items-center justify-center text-[#111827] hover:bg-[#111827]/15 text-xl font-bold leading-none transition-colors cursor-pointer"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="p-6 text-center space-y-4">
+        <h3 id="telegramPopupTitle" class="font-display text-3xl sm:text-4xl text-[#FCD337] tracking-wide leading-tight">
+          Kripya Dhyaan Dein!
+        </h3>
+
+        <p class="text-sm sm:text-[15px] text-slate-200 leading-relaxed">
+          Kripya hamare Junction ka Telegram channel zaroor join kar lein, kyunki sabhi nayi trains (batches) aur padhai ki jaankariyan sabse pehle yahin milengi!
+        </p>
+
+        <div class="pt-2 flex flex-col gap-3">
+          <a
+            href="https://t.me/dakshverseempire"
+            target="_blank"
+            rel="noopener noreferrer"
+            onclick="closeTelegramPopup()"
+            class="w-full bg-[#FCD337] hover:bg-[#eab308] text-[#111827] font-bold text-sm px-5 py-3 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md"
+          >
+            <span>Telegram Channel Join Karein</span>
+            <span aria-hidden="true">→</span>
+          </a>
+
+          <button
+            type="button"
+            onclick="closeTelegramPopup()"
+            class="text-xs font-semibold text-slate-400 hover:text-white transition-colors py-1.5 cursor-pointer"
+          >
+            Abhi Nahi, Baad Mein
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- RESILIENT APPLICATION SCRIPT                              -->
+  <!-- ========================================================= -->
+  <script>
+    const PLATFORMS = {
+      nexttopper: {
+        num: '1',
+        name: 'Next Topper',
+        url: 'https://eduvibe-nt.pages.dev/'
+      }
+    };
+
+    const DEFAULT_BATCHES = [
+      {
+        id: 'nt_class9_abhay',
+        title: 'Abhay Class 9',
+        platform: 'Next Topper',
+        category: 'Class 9',
+        url: 'https://eduvibe-nt.pages.dev/private/course/265?from=home',
+        description: 'Next Topper free Class 9 batch — seedha station par open karo.'
+      },
+      {
+        id: 'nt_class10_abhay',
+        title: 'Abhay Batch',
+        platform: 'Next Topper',
+        category: 'Class 10',
+        url: 'https://eduvibe-nt.pages.dev/private/course/264?from=home',
+        description: 'Next Topper free Class 10 board preparation batch.'
+      },
+      {
+        id: 'nt_class11_nirbhay',
+        title: 'Nirbhay',
+        platform: 'Next Topper',
+        category: 'Class 11',
+        url: 'https://eduvibe-nt.pages.dev/private/course/237?from=home',
+        description: 'Next Topper free Class 11 Nirbhay batch.'
+      },
+      {
+        id: 'nt_class12_nirbhay',
+        title: 'Nirbhay',
+        platform: 'Next Topper',
+        category: 'Class 12',
+        url: 'https://eduvibe-nt.pages.dev/private/course/246?from=home',
+        description: 'Next Topper free Class 12 Nirbhay batch.'
+      }
+    ];
+
+    const CATEGORIES = ['All', 'Class 9', 'Class 10', 'Class 11', 'Class 12'];
+    const STORAGE_KEY = 'padhaku_junction_batches_v2';
+
+    // In-memory fallback storage for sandboxed environments where localStorage throws
+    const memoryStorage = {};
+
+    let activeCategory = 'All';
+    let currentViewerUrl = PLATFORMS.nexttopper.url;
+    let currentViewerLabel = 'Platform 1: Next Topper';
+    let isOwnerUnlocked = false;
+    let viewerFallbackTimer = null;
+    let viewerHideTimer = null;
+    let viewerArrivalShown = false;
+
+    function showErrorBanner(message) {
+      const banner = document.getElementById('globalErrorBanner');
+      const text = document.getElementById('globalErrorText');
+      if (banner && text) {
+        text.textContent = message || 'A minor script issue occurred, but safe mode is active.';
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function dismissErrorBanner() {
+      const banner = document.getElementById('globalErrorBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    window.addEventListener('error', (event) => {
+      showErrorBanner(event && event.message ? event.message : 'Unexpected runtime error.');
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      const reason = event && event.reason ? String(event.reason.message || event.reason) : 'Async error.';
+      showErrorBanner(reason);
+    });
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (err) {
+        return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (err) {
+        memoryStorage[key] = value;
+      }
+    }
+
+    function handleImageFallback(img, kind) {
+      if (!img || img.dataset.fallbackApplied) return;
+      img.dataset.fallbackApplied = '1';
+      img.classList.remove('hero-artwork-blend');
+      if (kind === 'hero') {
+        img.src = 'https://placehold.co/600x700/FCD337/111827?text=Padhaku+Junction+Express';
+      } else {
+        img.src = 'https://placehold.co/1200x480/072B52/FCD337?text=Platform+1+%E2%80%A2+Next+Topper';
+      }
+    }
+
+    function loadBatches() {
+      try {
+        const raw = safeStorageGet(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+        return DEFAULT_BATCHES.slice();
+      } catch (err) {
+        return DEFAULT_BATCHES.slice();
+      }
+    }
+
+    function saveBatches(batches) {
+      try {
+        safeStorageSet(STORAGE_KEY, JSON.stringify(batches));
+      } catch (err) {
+        // Ignore storage quota/sandbox errors
+      }
+    }
+
+    function renderFilterPills() {
+      const container = document.getElementById('filterPills');
+      if (!container) return;
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = cat === activeCategory;
+        const classes = isActive
+          ? 'bg-[#FCD337] text-[#111827] border-[#FCD337]'
+          : 'bg-transparent text-slate-300 border-[#2C3847] hover:border-[#FCD337] hover:text-white';
+        return `<button type="button" onclick="selectCategory('${cat}')" class="px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${classes}">${cat}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderFilterPills();
+      renderBatches();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str || '');
+      return div.innerHTML;
+    }
+
+    function renderBatches() {
+      const board = document.getElementById('batchesBoard');
+      const searchEl = document.getElementById('resourceSearch');
+      if (!board) return;
+
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const allBatches = loadBatches();
+
+      const filtered = allBatches.filter(item => {
+        const matchesCat = activeCategory === 'All' || item.category === activeCategory;
+        const matchesQuery = !query ||
+          String(item.title || '').toLowerCase().includes(query) ||
+          String(item.platform || '').toLowerCase().includes(query) ||
+          String(item.description || '').toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        board.innerHTML = `
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold text-white">Board abhi khali hai</h3>
+            <p class="text-sm text-slate-400 mt-1">
+              Jaise hi koi batch add hoga, yahan dikhega.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      board.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          ${filtered.map(batch => {
+            const safeUrl = escapeHtml(batch.url).replace(/'/g, '&#39;');
+            const safeLabel = escapeHtml(`${batch.category} — ${batch.title}`).replace(/'/g, '&#39;');
+            const safeId = escapeHtml(batch.id).replace(/'/g, '&#39;');
+            return `
+              <article class="bg-[#1B2635] border border-[#2C3847] hover:border-[#FCD337] rounded-xl p-5 flex flex-col justify-between transition-all hover:-translate-y-0.5 shadow-md">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded text-white bg-[#0B57A4]">
+                      ${escapeHtml(batch.platform)}
+                    </span>
+                    <span class="text-[11px] font-semibold text-[#FCD337]">
+                      ${escapeHtml(batch.category)}
+                    </span>
+                  </div>
+                  <h3 class="font-display text-2xl tracking-wide text-white leading-snug">${escapeHtml(batch.title)}</h3>
+                  ${batch.description ? `<p class="text-xs text-slate-400 mt-2 leading-relaxed">${escapeHtml(batch.description)}</p>` : ''}
+                </div>
+                <div class="pt-4 mt-4 border-t border-[#2C3847] flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onclick="openResourceInViewer('${safeUrl}', '${safeLabel}')"
+                    class="text-xs font-bold text-[#FCD337] hover:underline cursor-pointer"
+                  >
+                    Board Train →
+                  </button>
+                  <button type="button" onclick="deleteBatch('${safeId}')" class="text-[11px] text-slate-500 hover:text-rose-400 transition-colors cursor-pointer">
+                    Remove
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function deleteBatch(id) {
+      saveBatches(loadBatches().filter(b => b.id !== id));
+      renderBatches();
+      showToast('Batch removed.');
+    }
+
+    function clearViewerTimers() {
+      if (viewerFallbackTimer) {
+        clearTimeout(viewerFallbackTimer);
+        viewerFallbackTimer = null;
+      }
+      if (viewerHideTimer) {
+        clearTimeout(viewerHideTimer);
+        viewerHideTimer = null;
+      }
+    }
+
+    function openResourceInViewer(url, label) {
+      currentViewerUrl = url;
+      currentViewerLabel = label;
+      viewerArrivalShown = false;
+      clearViewerTimers();
+
+      const stationView = document.getElementById('view-station');
+      const platformView = document.getElementById('view-platform');
+      const iframe = document.getElementById('platformIframe');
+      const loader = document.getElementById('viewer-loader');
+
+      if (!stationView || !platformView || !iframe || !loader) return;
+
+      document.getElementById('stationBreadcrumb').textContent = label;
+      document.getElementById('viewerPlatformTag').textContent = label;
+      document.getElementById('platformLoaderText').textContent = `Signal Green • ${label}`;
+
+      stationView.classList.add('hidden');
+      platformView.classList.remove('hidden');
+      platformView.classList.add('flex');
+
+      loader.classList.remove('opacity-0', 'pointer-events-none');
+      iframe.src = url;
+
+      viewerFallbackTimer = setTimeout(() => {
+        if (document.getElementById('platformLoaderText')) {
+          document.getElementById('platformLoaderText').textContent = `Platform Signal Active • ${label}`;
+        }
+      }, 3800);
+
+      viewerHideTimer = setTimeout(() => {
+        finishViewerArrival(false);
+      }, 6000);
+    }
+
+    function finishViewerArrival(showBanner) {
+      const loader = document.getElementById('viewer-loader');
+      const iframe = document.getElementById('platformIframe');
+      if (!iframe || iframe.src === 'about:blank') return;
+
+      clearViewerTimers();
+      if (loader) loader.classList.add('opacity-0', 'pointer-events-none');
+
+      if (showBanner && !viewerArrivalShown) {
+        viewerArrivalShown = true;
+        showToast(`Train platform par aa gayi • ${currentViewerLabel}`);
+      }
+    }
+
+    function openPlatformPage(platformKey) {
+      const platform = PLATFORMS[platformKey];
+      if (!platform) return;
+      openResourceInViewer(platform.url, `Platform ${platform.num}: ${platform.name}`);
+    }
+
+    function backToStation() {
+      clearViewerTimers();
+      const stationView = document.getElementById('view-station');
+      const platformView = document.getElementById('view-platform');
+      const iframe = document.getElementById('platformIframe');
+
+      if (platformView) {
+        platformView.classList.add('hidden');
+        platformView.classList.remove('flex');
+      }
+      if (stationView) stationView.classList.remove('hidden');
+      if (iframe) iframe.src = 'about:blank';
+    }
+
+    function reloadPlatformIframe() {
+      openResourceInViewer(currentViewerUrl, currentViewerLabel);
+    }
+
+    // Owner Login Modal
+    function openOwnerModal() {
+      const modal = document.getElementById('ownerModal');
+      if (!modal) return;
+      document.getElementById('loginError').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (isOwnerUnlocked) {
+        showAddBatchForm();
+      } else {
+        document.getElementById('ownerLoginForm').classList.remove('hidden');
+        document.getElementById('addBatchForm').classList.add('hidden');
+        document.getElementById('ownerModalTitle').textContent = 'Owner Login';
+        document.getElementById('ownerModalSubtitle').innerHTML = 'Default password hint: <span class="text-[#FCD337] font-mono">admin123</span>';
+      }
+    }
+
+    function closeOwnerModal() {
+      const modal = document.getElementById('ownerModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleOwnerLogin(event) {
+      event.preventDefault();
+      const pwd = document.getElementById('ownerPassword').value;
+      if (pwd === 'admin123') {
+        isOwnerUnlocked = true;
+        showAddBatchForm();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function showAddBatchForm() {
+      document.getElementById('ownerLoginForm').classList.add('hidden');
+      document.getElementById('addBatchForm').classList.remove('hidden');
+      document.getElementById('ownerModalTitle').textContent = 'Owner Panel — Add Batch';
+      document.getElementById('ownerModalSubtitle').textContent = 'Saved locally in your browser (with safe fallback).';
+    }
+
+    function handleAddBatch(event) {
+      event.preventDefault();
+      const title = document.getElementById('batchTitle').value.trim();
+      const platform = document.getElementById('batchPlatform').value;
+      const category = document.getElementById('batchCategory').value;
+      const url = document.getElementById('batchUrl').value.trim();
+      const description = document.getElementById('batchDesc').value.trim();
+
+      if (!title || !url) return;
+
+      const batches = loadBatches();
+      batches.unshift({
+        id: 'batch_' + Date.now(),
+        title,
+        platform,
+        category,
+        url,
+        description
+      });
+      saveBatches(batches);
+      document.getElementById('addBatchForm').reset();
+      closeOwnerModal();
+      renderBatches();
+      showToast('Batch added to board!');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden', 'toast-enter');
+      void toast.offsetWidth;
+      toast.classList.add('toast-enter');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Classic Railway Announcement Telegram Popup Controls
+    function openTelegramPopup() {
+      const popup = document.getElementById('telegram-popup');
+      const card = document.getElementById('telegramPopupCard');
+      if (!popup || !card) return;
+      popup.classList.remove('hidden');
+      popup.classList.add('flex');
+      card.classList.remove('popup-animate-in');
+      void card.offsetWidth;
+      card.classList.add('popup-animate-in');
+    }
+
+    function closeTelegramPopup() {
+      const popup = document.getElementById('telegram-popup');
+      if (!popup) return;
+      popup.classList.add('hidden');
+      popup.classList.remove('flex');
+    }
+
+    function handleTelegramBackdropClick(event) {
+      if (event.target && event.target.id === 'telegram-popup') {
+        closeTelegramPopup();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeOwnerModal();
+        closeTelegramPopup();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const iframe = document.getElementById('platformIframe');
+        if (iframe) {
+          iframe.addEventListener('load', () => {
+            if (!iframe.src || iframe.src === 'about:blank') return;
+            finishViewerArrival(true);
+          });
+        }
+
+        renderFilterPills();
+        renderBatches();
+        setTimeout(openTelegramPopup, 450);
+      } catch (err) {
+        showErrorBanner(err && err.message ? err.message : 'Initialization fallback active.');
+      }
+    });
+  </script>
+</body>
+</html>
